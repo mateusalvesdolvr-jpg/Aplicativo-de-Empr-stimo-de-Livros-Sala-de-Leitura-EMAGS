@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Biblioteca Escolar</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#1F3A5F">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/dist/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{
+  --ink:#1F2A24;
+  --paper:#F6F2E9;
+  --paper-2:#EFE8D8;
+  --card:#FFFDF7;
+  --navy:#1F3A5F;
+  --navy-dark:#152840;
+  --olive:#5B6B3F;
+  --olive-dark:#414C2D;
+  --clay:#A8532E;
+  --gold:#B08947;
+  --line:#DDD4BE;
+  --line-soft:#E9E2D0;
+  --text:#2B2620;
+  --text-soft:#6B6355;
+  --red:#9C3B2E;
+  --red-bg:#F6E3DE;
+  --green-bg:#E6EBDA;
+  --amber-bg:#F3E6CB;
+  --blue-bg:#E1E8F0;
+  --font-display:'Source Serif 4','Georgia',serif;
+  --font-body:'Inter',-apple-system,sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --radius:10px;
+  --radius-sm:6px;
+}
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  font-size:15px;
+  color:var(--text);
+  background:var(--paper);
+  background-image:
+    radial-gradient(circle at 100% 0%, #FFFFFF33 0%, transparent 50%),
+    repeating-linear-gradient(135deg, transparent, transparent 60px, #00000004 60px, #00000004 61px);
+  min-height:100vh;
+}
+.app{display:flex;flex-direction:column;min-height:100vh}
+
+/* TOPBAR */
+.topbar{
+  background:var(--navy);
+  background-image:linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+  padding:18px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 8px #0002;
+  position:relative;
+  z-index:5;
+}
+.logo{
+  font-family:var(--font-display);
+  font-size:21px;
+  font-weight:600;
+  color:#F6F2E9;
+  display:flex;align-items:center;gap:10px;
+  letter-spacing:0.2px;
+}
+.logo .ti{font-size:22px;color:var(--gold)}
+.logo .sub{
+  font-family:var(--font-body);
+  font-size:10.5px;
+  font-weight:500;
+  color:#F6F2E999;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  display:block;
+  margin-top:1px;
+}
+.logo-wrap{display:flex;flex-direction:column}
+.topbar-actions{display:flex;gap:8px}
+
+/* NAV */
+.nav{
+  display:flex;gap:2px;flex-wrap:wrap;
+  padding:0 16px;
+  background:var(--paper-2);
+  border-bottom:1px solid var(--line);
+}
+.nav button{
+  font-family:var(--font-body);
+  font-size:13px;font-weight:600;
+  padding:12px 14px;
+  border:none;border-bottom:2.5px solid transparent;
+  background:transparent;color:var(--text-soft);
+  cursor:pointer;display:flex;align-items:center;gap:7px;
+  transition:all .15s;
+  letter-spacing:0.1px;
+}
+.nav button:hover{color:var(--navy)}
+.nav button.active{color:var(--navy);border-bottom-color:var(--clay)}
+.nav button .ti{font-size:16px}
+
+.content{padding:20px;flex:1;max-width:1100px;width:100%;margin:0 auto}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  margin-bottom:14px;
+  box-shadow:0 1px 2px #00000008;
+}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11.5px;color:var(--text-soft);font-weight:600;letter-spacing:0.3px;text-transform:uppercase}
+.field input,.field select{
+  padding:9px 11px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);
+  background:#fff;color:var(--text);font-size:14px;font-family:var(--font-body);
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px #1F3A5F1A}
+
+.btn{
+  padding:9px 15px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);
+  background:#fff;color:var(--text);font-size:13px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:all .15s;font-family:var(--font-body);
+}
+.btn:hover{background:var(--paper-2);border-color:#C9BE9F}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy-dark)}
+.btn-danger{color:var(--red);border-color:#9C3B2E33}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-success{background:var(--olive);color:#fff;border-color:var(--olive)}
+.btn-success:hover{background:var(--olive-dark)}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-gold:hover{background:#8F6F35}
+.btn-sm{padding:6px 10px;font-size:12px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead tr{border-bottom:1.5px solid var(--line)}
+th{text-align:left;padding:9px 10px;font-weight:700;font-size:11px;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.4px}
+td{padding:10px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:var(--paper-2)}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.2px}
+.badge-green{background:var(--green-bg);color:var(--olive-dark)}
+.badge-amber{background:var(--amber-bg);color:#7A5A1E}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-blue{background:var(--blue-bg);color:var(--navy)}
+
+.search{
+  width:100%;padding:10px 13px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);background:#fff;color:var(--text);
+  font-size:14px;font-family:var(--font-body);margin-bottom:12px;
+}
+.search:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px #1F3A5F1A}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;text-align:center;position:relative;overflow:hidden;
+}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-num{font-family:var(--font-display);font-size:30px;font-weight:600;line-height:1.1}
+.stat-lbl{font-size:11.5px;color:var(--text-soft);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+
+.toast{
+  position:fixed;bottom:20px;right:20px;background:var(--olive-dark);color:#fff;
+  padding:12px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  z-index:999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;
+  box-shadow:0 4px 16px #0003;display:flex;align-items:center;gap:8px;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.section-title{font-family:var(--font-display);font-size:19px;font-weight:600;color:var(--navy-dark)}
+.overdue{background:#9C3B2E0D}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text-soft);font-size:13px}
+.empty .ti{font-size:34px;display:block;margin-bottom:10px;opacity:.5}
+
+.qr-inline{width:36px;height:36px;border-radius:4px;border:1px solid var(--line);cursor:pointer;vertical-align:middle}
+
+/* Modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:#152840CC;z-index:100;
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal{
+  background:var(--card);border-radius:var(--radius);max-width:480px;width:100%;
+  max-height:88vh;overflow-y:auto;box-shadow:0 12px 40px #0004;
+  animation:modalIn .2s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{
+  padding:18px 20px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--paper-2);border-radius:var(--radius) var(--radius) 0 0;
+}
+.modal-head h3{font-family:var(--font-display);font-size:18px;color:var(--navy-dark);font-weight:600}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-soft);padding:4px 8px;border-radius:5px}
+.modal-close:hover{background:var(--paper)}
+.modal-body{padding:20px;text-align:center}
+.modal-body img{border-radius:8px;border:1px solid var(--line)}
+
+/* Ficha do aluno */
+.ficha-header{
+  display:flex;align-items:center;gap:16px;padding-bottom:16px;margin-bottom:16px;
+  border-bottom:1px dashed var(--line);
+}
+.ficha-avatar{
+  width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-display);
+  font-size:20px;font-weight:600;flex-shrink:0;
+}
+.ficha-name{font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--navy-dark)}
+.ficha-meta{font-size:12.5px;color:var(--text-soft);margin-top:2px}
+.stamp{
+  position:absolute;top:14px;right:16px;
+  border:2px solid var(--clay);color:var(--clay);
+  border-radius:8px;padding:4px 10px;font-size:10px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;transform:rotate(4deg);
+  opacity:.75;font-family:var(--font-mono);
+}
+
+#reader{width:100%;max-width:340px;margin:0 auto;border-radius:8px;overflow:hidden}
+#reader video{border-radius:8px}
+
+.credits{
+  text-align:center;font-size:10.5px;color:var(--text-soft);
+  padding:20px 12px 14px;opacity:.75;font-family:var(--font-body);
+}
+
+@media (max-width:640px){
+  .topbar{padding:14px 16px}
+  .content{padding:14px}
+  .logo{font-size:18px}
+  .section-title{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<h2 style="position:absolute;left:-9999px">Sistema de gerenciamento de biblioteca escolar: cadastro de livros, alunos, controle de empréstimos, QR code e relatórios.</h2>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo-wrap">
+      <div class="logo"><i class="ti ti-books" aria-hidden="true"></i> Biblioteca Escolar</div>
+      <span class="sub">Gestão de acervo &amp; empréstimos</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="exportarDados()" title="Exportar backup"><i class="ti ti-download"></i></button>
+      <button class="btn" onclick="document.getElementById('importFile').click()" title="Importar backup"><i class="ti ti-upload"></i></button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDados(event)">
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" onclick="trocarAba('dashboard',this)"><i class="ti ti-layout-dashboard"></i> Painel</button>
+    <button onclick="trocarAba('livros',this)"><i class="ti ti-book"></i> Livros</button>
+    <button onclick="trocarAba('alunos',this)"><i class="ti ti-users"></i> Alunos</button>
+    <button onclick="trocarAba('emprestimos',this)"><i class="ti ti-arrows-exchange"></i> Empréstimos</button>
+    <button onclick="trocarAba('scanner',this)"><i class="ti ti-qrcode"></i> Ler QR</button>
+    <button onclick="trocarAba('relatorios',this)"><i class="ti ti-chart-bar"></i> Relatórios</button>
+  </nav>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="stat-grid" id="stats-grid"></div>
+      <div class="card">
+        <div class="section-header"><span class="section-title">Empréstimos em aberto</span></div>
+        <div id="dash-emprestimos"></div>
+      </div>
+    </div>
+
+    <!-- LIVROS -->
+    <div class="section" id="sec-livros">
+      <div class="card">
+        <div class="section-header"><span class="section-title">Cadastrar livro</span></div>
+        <div class="row">
+          <div class="field" style="grid-column:span 2"><label>Título</label><input id="l-titulo" placeholder="Ex: Dom Casmurro"></div>
+          <div class="field"><label>Autor</label><input id="l-autor" placeholder="Ex: Machado de Assis"></div>
+          <div class="field"><label>Gênero</label><select id="l-genero">
+            <option>Romance</option><option>Ficção científica</option><option>Fantasia</option>
+            <option>Aventura</option><option>Poesia</option><option>Didático</option>
+            <option>Infantil</option><option>Não literários</option><option>Outro</option>
+          </select></div>
+          <div class="field"><label>Ano</label><input id="l-ano" placeholder="2020" type="number"></div>
+          <div class="field"><label>Exemplares</label><input id="l-qtd" placeholder="1" type="number" value="1" min="1"></div>
+          <div class="field"><label>ISBN (opcional)</label><input id="l-isbn" placeholder="978-..."></div>
+        </div>
+        <button class="btn btn-primary" onclick="cadastrarLivro()"><i class="ti ti-plus"></i> Cadastrar</button>
+      </div>
+      <div class="card">
+        <input class="search" placeholder="Buscar livro..." oninput="renderLivros(this.value)" id="busca-livros">
+        <div id="tabela-livros"></div>
+      </div>
+    </div>
+
+    <!-- ALUNOS -->
+    <div class="section" id="sec-alunos">
+      <div class="card">
+        <div class="section-header"><span class="section-title">Cadastrar aluno</span></div>
+        <div class="row">
+          <div class="field" style="grid-column:span 2"><label>Nome completo</label><input id="a-nome" placeholder="Ex: Ana Silva"></div>
+          <div class="field"><label>Turma</label><input id="a-turma" placeholder="Ex: 8ºA"></div>
+          <div class="field"><label>Matrícula</label><input id="a-matricula" placeholder="Ex: 2024001"></div>
+          <div class="field"><label>Telefone (opcional)</label><input id="a-tel" placeholder="(83) 99999-9999"></div>
+        </div>
+        <button class="btn btn-primary" onclick="cadastrarAluno()"><i class="ti ti-plus"></i> Cadastrar</button>
+      </div>
+      <div class="card">
+        <input class="search" placeholder="Buscar aluno..." oninput="renderAlunos(this.value)" id="busca-alunos">
+        <div id="tabela-alunos"></div>
+      </div>
+    </div>
+
+    <!-- EMPRÉSTIMOS -->
+    <div class="section" id="sec-emprestimos">
+      <div class="card">
+        <div class="section-header"><span class="section-title">Novo empréstimo</span></div>
+        <div class="row">
+          <div class="field" style="grid-column:span 2"><label>Aluno</label><select id="e-aluno" style="width:100%"><option value="">Selecionar aluno...</option></select></div>
+          <div class="field" style="grid-column:span 2"><label>Livro</label><select id="e-livro" style="width:100%"><option value="">Selecionar livro...</option></select></div>
+          <div class="field"><label>Data de devolução</label><input id="e-data" type="date"></div>
+        </div>
+        <button class="btn btn-primary" onclick="registrarEmprestimo()"><i class="ti ti-arrows-exchange"></i> Registrar empréstimo</button>
+      </div>
+      <div class="card">
+        <input class="search" placeholder="Buscar empréstimo..." oninput="renderEmprestimos(this.value)">
+        <div id="tabela-emprestimos"></div>
+      </div>
+    </div>
+
+    <!-- SCANNER QR -->
+    <div class="section" id="sec-scanner">
+      <div class="card">
+        <div class="section-header"><span class="section-title">Ler QR code</span></div>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:14px">
+          Aponte a câmera para o QR code de um <strong>livro</strong> ou <strong>aluno</strong> para abrir a ficha rapidamente,
+          ou para registrar/devolver um empréstimo sem digitar nada.
+        </p>
+        <div id="reader"></div>
+        <div style="text-align:center;margin-top:14px" id="scanner-controls">
+          <button class="btn btn-primary" onclick="iniciarScanner()"><i class="ti ti-camera"></i> Ativar câmera</button>
+        </div>
+        <div id="scan-result" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="section" id="sec-relatorios">
+      <div class="section-header" style="margin-bottom:12px">
+        <span class="section-title">Relatórios</span>
+        <button class="btn btn-primary" onclick="exportarListaAlunos()"><i class="ti ti-table-export"></i> Exportar lista de alunos (.csv)</button>
+      </div>
+      <div id="relatorios-content"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal QR -->
+<div class="modal-overlay" id="modal-qr" onclick="fecharModalSeClicouFora(event,'modal-qr')">
+  <div class="modal">
+    <div class="modal-head"><h3 id="qr-modal-title">QR Code</h3><button class="modal-close" onclick="fecharModal('modal-qr')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div id="qr-canvas-wrap"></div>
+      <p style="font-size:12px;color:var(--text-soft);margin-top:12px" id="qr-modal-sub"></p>
+      <button class="btn btn-gold" style="margin-top:14px" onclick="baixarQrAtual()"><i class="ti ti-download"></i> Baixar etiqueta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ficha do aluno -->
+<div class="modal-overlay" id="modal-ficha" onclick="fecharModalSeClicouFora(event,'modal-ficha')">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h3>Ficha do aluno</h3><button class="modal-close" onclick="fecharModal('modal-ficha')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body" style="text-align:left" id="ficha-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<p class="credits">
+  Esse aplicativo foi criado por Mateus Alves, professor de Língua Portuguesa e ávido leitor. "O Senhor é meu pastor; nada me faltará."
+</p>
+
+<script>
+let db = {livros:[], alunos:[], emprestimos:[]};
+let qrAtual = null; // {tipo, id, label}
+let html5QrCode = null;
+
+function salvar(){
+  try{localStorage.setItem('bib_db',JSON.stringify(db))}catch(e){}
+}
+function carregar(){try{const d=localStorage.getItem('bib_db');if(d)db=JSON.parse(d)}catch(e){}}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+
+function toast(msg,err){
+  const t=document.getElementById('toast');
+  t.innerHTML=`<i class="ti ${err?'ti-alert-circle':'ti-circle-check'}"></i> ${msg}`;
+  t.style.background=err?'#9C3B2E':'#414C2D';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function trocarAba(aba,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+aba).classList.add('active');
+  btn.classList.add('active');
+  if(aba==='dashboard')renderDashboard();
+  if(aba==='livros')renderLivros();
+  if(aba==='alunos')renderAlunos();
+  if(aba==='emprestimos'){popularSelects();renderEmprestimos();}
+  if(aba==='relatorios')renderRelatorios();
+  if(aba!=='scanner')pararScanner();
+}
+
+/* ---------- CADASTROS ---------- */
+
+function cadastrarLivro(){
+  const t=document.getElementById('l-titulo').value.trim();
+  if(!t){toast('Informe o título',true);return;}
+  db.livros.push({id:id(),titulo:t,autor:document.getElementById('l-autor').value.trim(),
+    genero:document.getElementById('l-genero').value,
+    ano:document.getElementById('l-ano').value,
+    qtd:parseInt(document.getElementById('l-qtd').value)||1,
+    isbn:document.getElementById('l-isbn').value.trim()});
+  salvar();
+  ['l-titulo','l-autor','l-ano','l-isbn'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('l-qtd').value='1';
+  toast('Livro cadastrado!');
+  renderLivros();
+}
+
+function cadastrarAluno(){
+  const n=document.getElementById('a-nome').value.trim();
+  if(!n){toast('Informe o nome',true);return;}
+  db.alunos.push({id:id(),nome:n,turma:document.getElementById('a-turma').value.trim(),
+    matricula:document.getElementById('a-matricula').value.trim(),
+    tel:document.getElementById('a-tel').value.trim()});
+  salvar();
+  ['a-nome','a-turma','a-matricula','a-tel'].forEach(i=>document.getElementById(i).value='');
+  toast('Aluno cadastrado!');
+  renderAlunos();
+}
+
+function disponiveis(livroId){
+  const l=db.livros.find(x=>x.id===livroId);
+  if(!l)return 0;
+  const emUso=db.emprestimos.filter(e=>e.livroId===livroId&&e.status==='ativo').length;
+  return l.qtd-emUso;
+}
+
+function registrarEmprestimo(alunoIdPre,livroIdPre){
+  const alunoId=alunoIdPre||document.getElementById('e-aluno').value;
+  const livroId=livroIdPre||document.getElementById('e-livro').value;
+  const data=document.getElementById('e-data').value;
+  if(!alunoId||!livroId||!data){toast('Preencha todos os campos',true);return;}
+  if(disponiveis(livroId)<1){toast('Nenhum exemplar disponível',true);return;}
+  const jaTemp=db.emprestimos.find(e=>e.alunoId===alunoId&&e.livroId===livroId&&e.status==='ativo');
+  if(jaTemp){toast('Aluno já tem este livro',true);return;}
+  db.emprestimos.push({id:id(),alunoId,livroId,dataEmprestimo:new Date().toISOString().slice(0,10),dataDevolucao:data,status:'ativo'});
+  salvar();
+  document.getElementById('e-data').value=dataPadrao();
+  toast('Empréstimo registrado!');
+  renderEmprestimos();
+}
+
+function devolverLivro(empId){
+  const e=db.emprestimos.find(x=>x.id===empId);
+  if(e){e.status='devolvido';e.dataDevolvido=new Date().toISOString().slice(0,10);}
+  salvar();toast('Devolvido!');
+  renderEmprestimos();renderDashboard();
+}
+
+function excluirLivro(lid){
+  const emUso=db.emprestimos.some(e=>e.livroId===lid&&e.status==='ativo');
+  if(emUso){toast('Livro com empréstimo ativo',true);return;}
+  db.livros=db.livros.filter(l=>l.id!==lid);salvar();toast('Livro removido');renderLivros();
+}
+
+function excluirAluno(aid){
+  const emUso=db.emprestimos.some(e=>e.alunoId===aid&&e.status==='ativo');
+  if(emUso){toast('Aluno com empréstimo ativo',true);return;}
+  db.alunos=db.alunos.filter(a=>a.id!==aid);salvar();toast('Aluno removido');renderAlunos();
+}
+
+function popularSelects(){
+  const sa=document.getElementById('e-aluno');
+  const sl=document.getElementById('e-livro');
+  const va=sa.value,vl=sl.value;
+  sa.innerHTML='<option value="">Selecionar aluno...</option>';
+  db.alunos.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).forEach(a=>{
+    sa.innerHTML+=`<option value="${a.id}">${a.nome} — ${a.turma}</option>`;
+  });
+  sl.innerHTML='<option value="">Selecionar livro...</option>';
+  db.livros.slice().sort((a,b)=>a.titulo.localeCompare(b.titulo)).forEach(l=>{
+    const d=disponiveis(l.id);
+    if(d>0)sl.innerHTML+=`<option value="${l.id}">${l.titulo} (${d} disp.)</option>`;
+  });
+  sa.value=va;sl.value=vl;
+}
+
+/* ---------- RENDER TABELAS ---------- */
+
+function renderLivros(q=''){
+  const el=document.getElementById('tabela-livros');
+  const lista=db.livros.filter(l=>!q||l.titulo.toLowerCase().includes(q.toLowerCase())||l.autor.toLowerCase().includes(q.toLowerCase()));
+  if(!lista.length){el.innerHTML='<div class="empty"><i class="ti ti-book-off"></i>Nenhum livro cadastrado</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>QR</th><th>Título</th><th>Autor</th><th>Gênero</th><th>Qtd</th><th>Disp.</th><th></th></tr></thead><tbody>`+
+  lista.map(l=>{
+    const d=disponiveis(l.id);
+    return`<tr>
+    <td><img class="qr-inline" src="" data-qr-tipo="livro" data-qr-id="${l.id}" data-qr-label="${escapeAttr(l.titulo)}" onclick="abrirQrDoElemento(this)" title="Ver/baixar QR code"></td>
+    <td><strong style="font-weight:600">${l.titulo}</strong>${l.ano?`<br><span style="font-size:11px;color:var(--text-soft)">${l.ano}</span>`:''}</td>
+    <td>${l.autor||'—'}</td><td>${l.genero}</td><td>${l.qtd}</td>
+    <td><span class="badge ${d>0?'badge-green':'badge-red'}">${d}</span></td>
+    <td><button class="btn btn-danger btn-sm" onclick="excluirLivro('${l.id}')"><i class="ti ti-trash"></i></button></td></tr>`;
+  }).join('')+'</tbody></table>';
+  gerarQrsInline();
+}
+
+function renderAlunos(q=''){
+  const el=document.getElementById('tabela-alunos');
+  const lista=db.alunos.filter(a=>!q||a.nome.toLowerCase().includes(q.toLowerCase())||a.turma.toLowerCase().includes(q.toLowerCase()));
+  if(!lista.length){el.innerHTML='<div class="empty"><i class="ti ti-user-off"></i>Nenhum aluno cadastrado</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>QR</th><th>Nome</th><th>Turma</th><th>Matrícula</th><th>Empréstimos</th><th></th></tr></thead><tbody>`+
+  lista.map(a=>{
+    const ativos=db.emprestimos.filter(e=>e.alunoId===a.id&&e.status==='ativo').length;
+    return`<tr>
+    <td><img class="qr-inline" src="" data-qr-tipo="aluno" data-qr-id="${a.id}" data-qr-label="${escapeAttr(a.nome)}" onclick="abrirQrDoElemento(this)" title="Ver/baixar QR code"></td>
+    <td class="clickable" onclick="abrirFicha('${a.id}')"><strong style="font-weight:600">${a.nome}</strong>${a.tel?`<br><span style="font-size:11px;color:var(--text-soft)">${a.tel}</span>`:''}</td>
+    <td>${a.turma||'—'}</td><td>${a.matricula||'—'}</td>
+    <td><span class="badge ${ativos>0?'badge-amber':'badge-green'}">${ativos} ativo${ativos!==1?'s':''}</span></td>
+    <td class="actions">
+      <button class="btn btn-sm" onclick="abrirFicha('${a.id}')" title="Ver ficha"><i class="ti ti-id"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="excluirAluno('${a.id}')"><i class="ti ti-trash"></i></button>
+    </td></tr>`;
+  }).join('')+'</tbody></table>';
+  gerarQrsInline();
+}
+
+function renderEmprestimos(q=''){
+  const el=document.getElementById('tabela-emprestimos');
+  const hoje=new Date().toISOString().slice(0,10);
+  const lista=db.emprestimos.filter(e=>{
+    if(!q)return e.status==='ativo';
+    const a=db.alunos.find(x=>x.id===e.alunoId);
+    const l=db.livros.find(x=>x.id===e.livroId);
+    return(a&&a.nome.toLowerCase().includes(q.toLowerCase()))||(l&&l.titulo.toLowerCase().includes(q.toLowerCase()));
+  }).slice().sort((a,b)=>a.dataDevolucao>b.dataDevolucao?1:-1);
+  if(!lista.length){el.innerHTML='<div class="empty"><i class="ti ti-circle-check" style="color:var(--olive)"></i>Nenhum empréstimo ativo</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Aluno</th><th>Livro</th><th>Empréstimo</th><th>Devolução</th><th>Status</th><th></th></tr></thead><tbody>`+
+  lista.map(e=>{
+    const a=db.alunos.find(x=>x.id===e.alunoId);
+    const l=db.livros.find(x=>x.id===e.livroId);
+    const atrasado=e.status==='ativo'&&e.dataDevolucao<hoje;
+    return`<tr class="${atrasado?'overdue':''}">
+    <td class="clickable" onclick="abrirFicha('${e.alunoId}')">${a?a.nome:'?'}<br><span style="font-size:11px;color:var(--text-soft)">${a?a.turma:''}</span></td>
+    <td>${l?l.titulo:'?'}</td>
+    <td>${e.dataEmprestimo}</td>
+    <td>${e.dataDevolucao}</td>
+    <td><span class="badge ${atrasado?'badge-red':e.status==='ativo'?'badge-blue':'badge-green'}">${atrasado?'Atrasado':e.status==='ativo'?'Ativo':'Devolvido'}</span></td>
+    <td>${e.status==='ativo'?`<button class="btn btn-success btn-sm" onclick="devolverLivro('${e.id}')"><i class="ti ti-check"></i> Devolver</button>`:''}</td></tr>`;
+  }).join('')+'</tbody></table>';
+}
+
+function renderDashboard(){
+  const hoje=new Date().toISOString().slice(0,10);
+  const ativos=db.emprestimos.filter(e=>e.status==='ativo');
+  const atrasados=ativos.filter(e=>e.dataDevolucao<hoje);
+  document.getElementById('stats-grid').innerHTML=
+    stat('ti-book','Livros',db.livros.length,'#1F3A5F')+
+    stat('ti-users','Alunos',db.alunos.length,'#5B6B3F')+
+    stat('ti-arrows-exchange','Em empréstimo',ativos.length,'#B08947')+
+    stat('ti-alert-triangle','Atrasados',atrasados.length,'#9C3B2E');
+  const el=document.getElementById('dash-emprestimos');
+  if(!ativos.length){el.innerHTML='<div class="empty"><i class="ti ti-mood-smile"></i>Nenhum empréstimo em aberto</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Aluno</th><th>Livro</th><th>Devolução</th><th>Status</th></tr></thead><tbody>`+
+  ativos.slice(0,10).map(e=>{
+    const a=db.alunos.find(x=>x.id===e.alunoId);
+    const l=db.livros.find(x=>x.id===e.livroId);
+    const at=e.dataDevolucao<hoje;
+    return`<tr><td>${a?a.nome:'?'}</td><td>${l?l.titulo:'?'}</td><td>${e.dataDevolucao}</td>
+    <td><span class="badge ${at?'badge-red':'badge-blue'}">${at?'Atrasado':'Em dia'}</span></td></tr>`;
+  }).join('')+'</tbody></table>';
+}
+
+function stat(icon,lbl,val,cor){
+  return`<div class="stat" style="--stat-cor:${cor}"><style>.stat::before{background:${cor}}</style>
+  <i class="ti ${icon}" style="font-size:22px;color:${cor}"></i>
+  <div class="stat-num" style="color:${cor}">${val}</div><div class="stat-lbl">${lbl}</div></div>`;
+}
+
+function renderRelatorios(){
+  const hoje=new Date().toISOString().slice(0,10);
+  const ativos=db.emprestimos.filter(e=>e.status==='ativo');
+  const atrasados=ativos.filter(e=>e.dataDevolucao<hoje);
+  const generos={};
+  db.livros.forEach(l=>{generos[l.genero]=(generos[l.genero]||0)+1;});
+  const topGeneros=Object.entries(generos).sort((a,b)=>b[1]-a[1]);
+  const alunoEmp={};
+  db.emprestimos.forEach(e=>{alunoEmp[e.alunoId]=(alunoEmp[e.alunoId]||0)+1;});
+  const topAlunos=Object.entries(alunoEmp).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const livroEmp={};
+  db.emprestimos.forEach(e=>{livroEmp[e.livroId]=(livroEmp[e.livroId]||0)+1;});
+  const topLivros=Object.entries(livroEmp).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('relatorios-content').innerHTML=`
+  <div class="card"><div class="section-title" style="margin-bottom:12px">Empréstimos atrasados (${atrasados.length})</div>
+  ${atrasados.length?`<table><thead><tr><th>Aluno</th><th>Turma</th><th>Livro</th><th>Venceu em</th></tr></thead><tbody>`+
+  atrasados.map(e=>{const a=db.alunos.find(x=>x.id===e.alunoId);const l=db.livros.find(x=>x.id===e.livroId);
+  return`<tr><td>${a?a.nome:'?'}</td><td>${a?a.turma:'?'}</td><td>${l?l.titulo:'?'}</td><td style="color:var(--red)">${e.dataDevolucao}</td></tr>`;
+  }).join('')+'</tbody></table>':`<div class="empty">Nenhum atraso</div>`}</div>
+  <div class="card"><div class="section-title" style="margin-bottom:12px">Livros mais emprestados</div>
+  ${topLivros.length?`<table><thead><tr><th>Livro</th><th>Vezes</th></tr></thead><tbody>`+
+  topLivros.map(([lid,n])=>{const l=db.livros.find(x=>x.id===lid);return`<tr><td>${l?l.titulo:'?'}</td><td><span class="badge badge-blue">${n}</span></td></tr>`;}).join('')+`</tbody></table>`:`<div class="empty">Sem dados</div>`}</div>
+  <div class="card"><div class="section-title" style="margin-bottom:12px">Alunos mais ativos</div>
+  ${topAlunos.length?`<table><thead><tr><th>Aluno</th><th>Turma</th><th>Empréstimos</th></tr></thead><tbody>`+
+  topAlunos.map(([aid,n])=>{const a=db.alunos.find(x=>x.id===aid);return`<tr><td class="clickable" onclick="abrirFicha('${aid}')">${a?a.nome:'?'}</td><td>${a?a.turma:'?'}</td><td><span class="badge badge-amber">${n}</span></td></tr>`;}).join('')+`</tbody></table>`:`<div class="empty">Sem dados</div>`}</div>
+  <div class="card"><div class="section-title" style="margin-bottom:12px">Acervo por gênero</div>
+  ${topGeneros.length?`<table><thead><tr><th>Gênero</th><th>Livros</th></tr></thead><tbody>`+
+  topGeneros.map(([g,n])=>`<tr><td>${g}</td><td><span class="badge badge-green">${n}</span></td></tr>`).join('')+`</tbody></table>`:`<div class="empty">Sem dados</div>`}</div>
+  <div class="card"><div class="section-title" style="margin-bottom:12px">Alunos menos ativos</div>
+  ${(()=>{
+    if(!db.alunos.length) return '<div class="empty">Nenhum aluno cadastrado</div>';
+    const menosAtivos=db.alunos.map(a=>({
+      a,
+      total:db.emprestimos.filter(e=>e.alunoId===a.id).length
+    })).sort((x,y)=>x.total-y.total).slice(0,5);
+    return `<table><thead><tr><th>Aluno</th><th>Turma</th><th>Empréstimos</th><th>Situação</th></tr></thead><tbody>`+
+    menosAtivos.map(({a,total})=>`<tr>
+      <td class="clickable" onclick="abrirFicha('${a.id}')">${a.nome}</td>
+      <td>${a.turma||'—'}</td>
+      <td><span class="badge badge-red">${total}</span></td>
+      <td>${total===0?'<span class="badge badge-red">Nunca pegou livro</span>':'<span class="badge badge-amber">Pouco ativo</span>'}</td>
+    </tr>`).join('')+'</tbody></table>';
+  })()}</div>`;
+}
+
+/* ---------- FICHA DO ALUNO ---------- */
+
+function iniciais(nome){
+  const partes=nome.trim().split(/\s+/);
+  return ((partes[0]?.[0]||'')+(partes.length>1?partes[partes.length-1][0]:'')).toUpperCase();
+}
+
+function abrirFicha(alunoId){
+  const a=db.alunos.find(x=>x.id===alunoId);
+  if(!a){toast('Aluno não encontrado',true);return;}
+  const hist=db.emprestimos.filter(e=>e.alunoId===alunoId).slice().sort((x,y)=>y.dataEmprestimo.localeCompare(x.dataEmprestimo));
+  const total=hist.length;
+  const ativos=hist.filter(e=>e.status==='ativo').length;
+  const hoje=new Date().toISOString().slice(0,10);
+  const atrasados=hist.filter(e=>e.status==='ativo'&&e.dataDevolucao<hoje).length;
+  const genCount={};
+  hist.forEach(e=>{const l=db.livros.find(x=>x.id===e.livroId);if(l)genCount[l.genero]=(genCount[l.genero]||0)+1;});
+  const genFav=Object.entries(genCount).sort((x,y)=>y[1]-x[1])[0];
+
+  document.getElementById('ficha-body').innerHTML=`
+    <div class="stamp">${atrasados>0?'Pendente':'Em dia'}</div>
+    <div class="ficha-header">
+      <div class="ficha-avatar">${iniciais(a.nome)}</div>
+      <div>
+        <div class="ficha-name">${a.nome}</div>
+        <div class="ficha-meta">${a.turma||'Sem turma'} ${a.matricula?' · Mat. '+a.matricula:''}${a.tel?' · '+a.tel:''}</div>
+      </div>
+    </div>
+    <div class="stat-grid" style="margin-bottom:16px">
+      ${stat('ti-books','Total','${TOTAL}','#1F3A5F').replace('${TOTAL}',total)}
+      ${stat('ti-clock','Em posse','${ATIVOS}','#B08947').replace('${ATIVOS}',ativos)}
+      ${stat('ti-heart','Gênero favorito','${GEN}','#5B6B3F').replace('${GEN}',genFav?genFav[0]:'—').replace('font-size:30px','font-size:15px')}
+    </div>
+    <div class="section-title" style="font-size:15px;margin-bottom:8px">Histórico de empréstimos</div>
+    ${hist.length?`<table><thead><tr><th>Livro</th><th>Retirado</th><th>Devolução</th><th>Status</th></tr></thead><tbody>`+
+    hist.map(e=>{
+      const l=db.livros.find(x=>x.id===e.livroId);
+      const atr=e.status==='ativo'&&e.dataDevolucao<hoje;
+      return `<tr><td>${l?l.titulo:'?'}</td><td>${e.dataEmprestimo}</td><td>${e.dataDevolucao}</td>
+      <td><span class="badge ${atr?'badge-red':e.status==='ativo'?'badge-blue':'badge-green'}">${atr?'Atrasado':e.status==='ativo'?'Ativo':'Devolvido'}</span></td></tr>`;
+    }).join('')+'</tbody></table>':'<div class="empty">Nenhum empréstimo registrado ainda</div>'}
+  `;
+  abrirModal('modal-ficha');
+}
+
+/* ---------- QR CODE ---------- */
+
+function escapeAttr(s){return (s||'').replace(/"/g,'&quot;')}
+
+function gerarQrsInline(){
+  document.querySelectorAll('img.qr-inline').forEach(img=>{
+    if(img.dataset.done)return;
+    const payload=JSON.stringify({tipo:img.dataset.qrTipo,id:img.dataset.qrId});
+    QRCode.toDataURL(payload,{width:80,margin:1,color:{dark:'#1F3A5F',light:'#FFFDF7'}},(err,url)=>{
+      if(!err){img.src=url;img.dataset.done='1';}
+    });
+  });
+}
+
+function abrirQrDoElemento(el){
+  abrirQr(el.dataset.qrTipo, el.dataset.qrId, el.dataset.qrLabel);
+}
+
+function abrirQr(tipo,itemId,label){
+  qrAtual={tipo,id:itemId,label};
+  document.getElementById('qr-modal-title').textContent = (tipo==='livro'?'Livro: ':'Aluno: ')+label;
+  document.getElementById('qr-modal-sub').textContent = tipo==='livro'
+    ? 'Cole esta etiqueta no livro. Ao escanear, abre o registro de empréstimo.'
+    : 'Imprima na carteirinha do aluno. Ao escanear, abre a ficha dele.';
+  const payload=JSON.stringify({tipo,id:itemId});
+  const wrap=document.getElementById('qr-canvas-wrap');
+  wrap.innerHTML='';
+  QRCode.toCanvas(document.createElement('canvas'),payload,{width:220,margin:2,color:{dark:'#1F3A5F',light:'#FFFDF7'}},(err,canvas)=>{
+    if(!err)wrap.appendChild(canvas);
+  });
+  abrirModal('modal-qr');
+}
+
+function baixarQrAtual(){
+  if(!qrAtual)return;
+  const canvas=document.querySelector('#qr-canvas-wrap canvas');
+  if(!canvas)return;
+  const a=document.createElement('a');
+  a.href=canvas.toDataURL('image/png');
+  a.download=`qr_${qrAtual.tipo}_${qrAtual.label.replace(/[^a-z0-9]/gi,'_')}.png`;
+  a.click();
+}
+
+/* ---------- MODAIS ---------- */
+
+function abrirModal(idModal){document.getElementById(idModal).classList.add('show')}
+function fecharModal(idModal){document.getElementById(idModal).classList.remove('show')}
+function fecharModalSeClicouFora(ev,idModal){if(ev.target.id===idModal)fecharModal(idModal)}
+
+/* ---------- SCANNER (LEITURA DE CÂMERA) ---------- */
+
+function iniciarScanner(){
+  document.getElementById('scanner-controls').innerHTML=`<button class="btn btn-danger" onclick="pararScanner()"><i class="ti ti-player-stop"></i> Parar câmera</button>`;
+  html5QrCode=new Html5Qrcode('reader');
+  html5QrCode.start(
+    {facingMode:'environment'},
+    {fps:10,qrbox:220},
+    onScanSuccess,
+    ()=>{}
+  ).catch(err=>{
+    toast('Não foi possível acessar a câmera',true);
+    document.getElementById('scanner-controls').innerHTML=`<button class="btn btn-primary" onclick="iniciarScanner()"><i class="ti ti-camera"></i> Ativar câmera</button>`;
+  });
+}
+
+function pararScanner(){
+  if(html5QrCode){
+    html5QrCode.stop().then(()=>html5QrCode.clear()).catch(()=>{});
+    html5QrCode=null;
+  }
+  document.getElementById('scanner-controls').innerHTML=`<button class="btn btn-primary" onclick="iniciarScanner()"><i class="ti ti-camera"></i> Ativar câmera</button>`;
+}
+
+function onScanSuccess(decodedText){
+  let dados;
+  try{dados=JSON.parse(decodedText)}catch{toast('QR code não reconhecido',true);return;}
+  if(!dados.tipo||!dados.id)return;
+  pararScanner();
+  const resEl=document.getElementById('scan-result');
+
+  if(dados.tipo==='aluno'){
+    const a=db.alunos.find(x=>x.id===dados.id);
+    if(!a){resEl.innerHTML='<div class="empty">Aluno não encontrado</div>';return;}
+    abrirFicha(a.id);
+    resEl.innerHTML=`<div class="card">Ficha de <strong>${a.nome}</strong> aberta.</div>`;
+  }
+  if(dados.tipo==='livro'){
+    const l=db.livros.find(x=>x.id===dados.id);
+    if(!l){resEl.innerHTML='<div class="empty">Livro não encontrado</div>';return;}
+    const empAtivo=db.emprestimos.find(e=>e.livroId===l.id&&e.status==='ativo');
+    if(empAtivo){
+      const a=db.alunos.find(x=>x.id===empAtivo.alunoId);
+      resEl.innerHTML=`<div class="card">
+        <div class="section-title" style="font-size:15px;margin-bottom:8px">${l.titulo}</div>
+        <p style="font-size:13px;margin-bottom:10px">Emprestado para <strong>${a?a.nome:'?'}</strong> — devolução em ${empAtivo.dataDevolucao}</p>
+        <button class="btn btn-success" onclick="devolverLivro('${empAtivo.id}');document.getElementById('scan-result').innerHTML=''"><i class="ti ti-check"></i> Registrar devolução</button>
+      </div>`;
+    }else{
+      const d=disponiveis(l.id);
+      resEl.innerHTML=`<div class="card">
+        <div class="section-title" style="font-size:15px;margin-bottom:8px">${l.titulo}</div>
+        <p style="font-size:13px;margin-bottom:10px">${d} exemplar(es) disponível(is)</p>
+        ${d>0?`
+        <div class="field" style="margin-bottom:10px"><label>Emprestar para</label>
+        <select id="scan-aluno" style="width:100%;padding:9px 11px;border-radius:6px;border:1px solid var(--line)">
+          <option value="">Selecionar aluno...</option>
+          ${db.alunos.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>`<option value="${a.id}">${a.nome} — ${a.turma}</option>`).join('')}
+        </select></div>
+        <button class="btn btn-primary" onclick="confirmarEmprestimoScan('${l.id}')"><i class="ti ti-arrows-exchange"></i> Registrar empréstimo</button>`
+        :'<div class="empty">Nenhum exemplar disponível</div>'}
+      </div>`;
+    }
+  }
+}
+
+function confirmarEmprestimoScan(livroId){
+  const alunoId=document.getElementById('scan-aluno').value;
+  if(!alunoId){toast('Selecione um aluno',true);return;}
+  const jaTemp=db.emprestimos.find(e=>e.alunoId===alunoId&&e.livroId===livroId&&e.status==='ativo');
+  if(jaTemp){toast('Aluno já tem este livro',true);return;}
+  const dataDev=new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+  db.emprestimos.push({id:id(),alunoId,livroId,dataEmprestimo:new Date().toISOString().slice(0,10),dataDevolucao:dataDev,status:'ativo'});
+  salvar();
+  toast('Empréstimo registrado!');
+  document.getElementById('scan-result').innerHTML='';
+}
+
+/* ---------- EXPORT / IMPORT ---------- */
+
+function exportarListaAlunos(){
+  if(!db.alunos.length){toast('Nenhum aluno cadastrado',true);return;}
+  const agora=new Date();
+  const mesAtual=agora.toISOString().slice(0,7);
+  const linhas=[['Nome','Turma','Matrícula','Total de empréstimos','Empréstimos no mês','Gênero favorito']];
+  db.alunos.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).forEach(a=>{
+    const empAluno=db.emprestimos.filter(e=>e.alunoId===a.id);
+    const total=empAluno.length;
+    const noMes=empAluno.filter(e=>e.dataEmprestimo&&e.dataEmprestimo.slice(0,7)===mesAtual).length;
+    const genCount={};
+    empAluno.forEach(e=>{
+      const l=db.livros.find(x=>x.id===e.livroId);
+      if(l&&l.genero)genCount[l.genero]=(genCount[l.genero]||0)+1;
+    });
+    const genFav=Object.entries(genCount).sort((a,b)=>b[1]-a[1])[0];
+    linhas.push([a.nome,a.turma||'',a.matricula||'',total,noMes,genFav?genFav[0]:'—']);
+  });
+  const csv=linhas.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const bom='\uFEFF';
+  const blob=new Blob([bom+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`alunos_biblioteca_${agora.toISOString().slice(0,10)}.csv`;
+  a.click();URL.revokeObjectURL(url);
+  toast('Lista de alunos exportada!');
+}
+
+function exportarDados(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`biblioteca_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(url);
+  toast('Dados exportados! Salve no Drive.');
+}
+
+function importarDados(ev){
+  const file=ev.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const dados=JSON.parse(e.target.result);
+      if(!dados.livros||!dados.alunos||!dados.emprestimos)throw new Error();
+      db=dados;salvar();
+      toast('Dados importados com sucesso!');
+      renderDashboard();
+      document.getElementById('importFile').value='';
+    }catch{toast('Arquivo inválido',true);}
+  };
+  r.readAsText(file);
+}
+
+function dataPadrao(){
+  return new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+}
+
+/* ---------- INIT ---------- */
+carregar();
+document.getElementById('e-data').value=dataPadrao();
+renderDashboard();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
